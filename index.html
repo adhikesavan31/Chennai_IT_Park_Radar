@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>chennai.radar — Chennai IT Parks Company Radar</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+          },
+          colors: {
+            ink: '#0f172a',
+            paper: '#f8fafc',
+            accent: '#4f46e5',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Subtle radar dot pulse */
+    @keyframes radarPulse {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.9); opacity: 0; }
+    }
+    .radar-ring {
+      animation: radarPulse 2.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    /* Custom scrollbar for horizontal pill bar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Drawer transitions */
+    .drawer-backdrop {
+      transition: opacity 0.2s ease-out;
+    }
+    .drawer-panel {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    /* Toast animation */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter {
+      animation: toastIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#f8fafc] text-slate-900">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <button onclick="switchTab('radar')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <span class="relative flex h-3 w-3 items-center justify-center">
+          <span class="radar-ring absolute inline-flex h-full w-full rounded-full bg-indigo-500"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-slate-900 group-hover:bg-indigo-600 transition-colors"></span>
+        </span>
+        <span class="font-semibold tracking-tight text-slate-900 text-base sm:text-[17px]">chennai.radar</span>
+        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200/80">
+          IT Parks · Directory Beta
+        </span>
+      </button>
+
+      <!-- Nav Tabs -->
+      <nav class="flex items-center gap-1 sm:gap-1.5" aria-label="Primary Navigation">
+        <button data-tab="radar" onclick="switchTab('radar')" class="nav-tab px-3 py-1.5 rounded-lg text-sm font-medium transition-colors">
+          Company Radar
+        </button>
+        <button data-tab="roles" onclick="switchTab('roles')" class="nav-tab px-3 py-1.5 rounded-lg text-sm font-medium transition-colors">
+          Browse Roles
+        </button>
+        <button data-tab="workspace" onclick="switchTab('workspace')" class="nav-tab px-3 py-1.5 rounded-lg text-sm font-medium transition-colors inline-flex items-center gap-1.5">
+          <span>My Workspace</span>
+          <span id="nav-saved-count" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-semibold bg-slate-900 text-white">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: COMPANY RADAR ==================== -->
+    <section id="tab-radar" class="space-y-6">
+      <!-- Hero -->
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-8 shadow-sm">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] font-semibold tracking-wider uppercase mb-4">
+            <span class="h-1.5 w-1.5 rounded-full bg-indigo-600"></span>
+            Company Radar · Chennai IT Parks
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 leading-tight">
+            See who is hiring across Chennai IT parks.
+          </h1>
+          <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
+            Explore tech parks and companies across OMR, Taramani, Guindy, Manapakkam, Siruseri, and Ambattur. Inspect company details, bookmark roles to your workspace, and continue directly to official careers pages.
+          </p>
+        </div>
+
+        <!-- Quick-Jump Park Pills -->
+        <div class="mt-6">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Quick jump by hub</div>
+          <div id="park-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Summary Metric Strip -->
+        <div class="mt-6 pt-5 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-8">
+            <div>
+              <div id="metric-parks" class="text-xl sm:text-2xl font-bold text-slate-900">0</div>
+              <div class="text-xs text-slate-500 font-medium">IT Parks Mapped</div>
+            </div>
+            <div>
+              <div id="metric-companies" class="text-xl sm:text-2xl font-bold text-slate-900">0</div>
+              <div class="text-xs text-slate-500 font-medium">Companies Mapped</div>
+            </div>
+            <div>
+              <div id="metric-corridors" class="text-xl sm:text-2xl font-bold text-slate-900">0</div>
+              <div class="text-xs text-slate-500 font-medium">Corridors Covered</div>
+            </div>
+            <div>
+              <div id="metric-roles" class="text-xl sm:text-2xl font-bold text-slate-900">0</div>
+              <div class="text-xs text-slate-500 font-medium">Sample Roles Listed</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 max-w-xs lg:text-right leading-relaxed">
+            Curated starter directory mapped to major Chennai hubs. Save notes locally or plug in live careers feeds.
+          </p>
+        </div>
+      </div>
+
+      <!-- Filters & Controls -->
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+        <div class="flex flex-col lg:flex-row gap-3 lg:items-center">
+          <!-- Search -->
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <input id="company-search" type="text" placeholder="Search company, IT park, corridor, or tech keyword..." class="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all" />
+          </div>
+
+          <!-- Dropdowns & Toggles -->
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="corridor-filter" class="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+              <option value="all">All Corridors</option>
+            </select>
+
+            <select id="sector-filter" class="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+              <option value="all">All Sectors</option>
+            </select>
+
+            <button id="saved-only-toggle" onclick="toggleSavedOnly()" class="px-3 py-2 text-sm font-medium rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors inline-flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+              <span>Saved only</span>
+            </button>
+
+            <!-- Layout toggle -->
+            <div class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5">
+              <button id="view-grid-btn" onclick="setViewMode('grid')" title="Cards Grid View" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                </svg>
+                <span class="hidden sm:inline">Grid</span>
+              </button>
+              <button id="view-table-btn" onclick="setViewMode('table')" title="Compact Table View" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+                <span class="hidden sm:inline">Table</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span id="radar-result-count">Showing 0 companies</span>
+          <button id="reset-filters-btn" onclick="resetCompanyFilters()" class="hidden text-indigo-600 hover:text-indigo-700 font-medium">Reset filters</button>
+        </div>
+      </div>
+
+      <!-- Company Grid / Table Container -->
+      <div id="companies-container"></div>
+    </section>
+
+    <!-- ==================== TAB 2: BROWSE ROLES ==================== -->
+    <section id="tab-roles" class="hidden space-y-6">
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Browse Sample Roles</h2>
+            <p class="text-sm text-slate-600 mt-1">Representative role tracks mapped across Chennai IT parks. Bookmark roles to track applications in your workspace.</p>
+          </div>
+          <span id="roles-result-count" class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full self-start sm:self-auto">0 roles</span>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <input id="role-search" type="text" placeholder="Search role or company..." class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+          </div>
+          <select id="role-park-filter" class="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+            <option value="all">All IT Parks</option>
+          </select>
+          <select id="role-corridor-filter" class="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+            <option value="all">All Corridors</option>
+          </select>
+          <select id="role-family-filter" class="px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+            <option value="all">All Role Families</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="roles-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 3: MY WORKSPACE ==================== -->
+    <section id="tab-workspace" class="hidden space-y-6">
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">My Workspace</h2>
+          <p class="text-sm text-slate-600 mt-1">Track saved companies, manage application statuses, and keep personal notes. Stored locally in your browser.</p>
+        </div>
+        <button onclick="exportWorkspaceCSV()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-sm font-medium transition-colors shadow-sm">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Export Saved CSV
+        </button>
+      </div>
+
+      <!-- Saved Roles Section -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500">Tracked Roles (<span id="ws-roles-count">0</span>)</h3>
+        </div>
+        <div id="ws-roles-container" class="space-y-3"></div>
+      </div>
+
+      <!-- Saved Companies Section -->
+      <div class="space-y-3 pt-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500">Saved Companies (<span id="ws-companies-count">0</span>)</h3>
+        </div>
+        <div id="ws-companies-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200/80 bg-white mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="h-2 w-2 rounded-full bg-slate-900"></span>
+        <span class="font-medium text-slate-700">chennai.radar</span>
+        <span>· Starter directory for Chennai IT Parks</span>
+      </div>
+      <div>Data persisted locally via localStorage · Official links open in a new tab</div>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Detail Drawer -->
+  <div id="company-drawer" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+    <div id="drawer-backdrop" onclick="closeDrawer()" class="drawer-backdrop absolute inset-0 bg-slate-900/40 backdrop-blur-[1px] opacity-0"></div>
+    <div class="fixed inset-y-0 right-0 flex max-w-full pl-8">
+      <div id="drawer-panel" class="drawer-panel w-screen max-w-lg bg-white shadow-2xl border-l border-slate-200 flex flex-col translate-x-full">
+        <!-- Drawer Header -->
+        <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="drawer-monogram" class="w-10 h-10 rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center shrink-0">CO</div>
+            <div class="min-w-0">
+              <h3 id="drawer-company-name" class="text-base sm:text-lg font-bold text-slate-900 truncate">Company Name</h3>
+              <p id="drawer-park-subtitle" class="text-xs text-slate-500 truncate">IT Park · Corridor</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="drawer-bookmark-btn" onclick="toggleSaveCompanyFromDrawer()" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors" title="Bookmark company">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+            </button>
+            <button onclick="closeDrawer()" class="p-2 rounded-xl hover:bg-slate-200/70 text-slate-500 transition-colors" title="Close drawer">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Drawer Body -->
+        <div class="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-6">
+          <!-- Tags -->
+          <div id="drawer-tags" class="flex flex-wrap gap-2"></div>
+
+          <!-- Overview -->
+          <div>
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Overview & Park Location</h4>
+            <p id="drawer-overview" class="text-sm text-slate-600 leading-relaxed"></p>
+            <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 space-y-1">
+              <div><span class="font-semibold text-slate-800">IT Park:</span> <span id="drawer-park-name"></span></div>
+              <div><span class="font-semibold text-slate-800">Address / Micro-market:</span> <span id="drawer-park-address"></span></div>
+              <div><span class="font-semibold text-slate-800">Corridor:</span> <span id="drawer-corridor"></span></div>
+            </div>
+          </div>
+
+          <!-- Official Careers CTA -->
+          <a id="drawer-careers-link" href="#" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition-colors shadow-sm">
+            <span>Search Official Careers</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7m0 0v7m0-7L10 14M5 5h4M5 5v14h14v-4" />
+            </svg>
+          </a>
+
+          <!-- Sample Role Tracks -->
+          <div>
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Sample Role Tracks</h4>
+            <div id="drawer-roles-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Personal Note -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Personal Notes</h4>
+              <span id="drawer-note-status" class="text-[11px] text-emerald-600 font-medium opacity-0 transition-opacity">Saved locally</span>
+            </div>
+            <textarea id="drawer-note-input" rows="3" placeholder="Add referral contacts, tech stack notes, or application reminders..." class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 resize-none"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DATASET: GROUNDED CHENNAI IT PARKS & COMPANIES
+    // =========================================================================
+    const PARKS = [
+      { id: 'tidel', name: 'TIDEL Park', short: 'TIDEL Park · Taramani', address: 'Rajiv Gandhi Salai, Taramani, Chennai', corridor: 'OMR' },
+      { id: 'itpc', name: 'International Tech Park Chennai (ITPC)', short: 'ITPC · Taramani', address: 'Taramani Road, Taramani, Chennai', corridor: 'OMR' },
+      { id: 'iitm', name: 'IITM Research Park', short: 'IITM Research Park', address: 'Kanagam Road, Taramani, Chennai', corridor: 'OMR' },
+      { id: 'global-infocity', name: 'Global Infocity', short: 'Global Infocity · Perungudi', address: 'MGR Salai, Kandanchavadi, Perungudi, Chennai', corridor: 'OMR' },
+      { id: 'rmz-millenia', name: 'RMZ Millenia', short: 'RMZ Millenia · Perungudi', address: 'MGR Main Road, Perungudi, Chennai', corridor: 'OMR' },
+      { id: 'chennai-one', name: 'Chennai One SEZ', short: 'Chennai One SEZ · Thoraipakkam', address: 'Pallavaram-Thoraipakkam 200ft Rd, Chennai', corridor: 'OMR' },
+      { id: 'asv-suntech', name: 'ASV Suntech Park', short: 'ASV Suntech · Thoraipakkam', address: 'OMR, Thoraipakkam, Chennai', corridor: 'OMR' },
+      { id: 'futura', name: 'The Futura', short: 'The Futura · Sholinganallur', address: 'Rajiv Gandhi Salai, Sholinganallur, Chennai', corridor: 'OMR' },
+      { id: 'sipcot', name: 'SIPCOT IT Park', short: 'SIPCOT · Siruseri', address: 'Rajiv Gandhi Salai, Siruseri, Chennai', corridor: 'OMR' },
+      { id: 'dlf', name: 'DLF Cybercity', short: 'DLF Cybercity · Manapakkam', address: 'Mount Poonamallee Rd, Manapakkam, Chennai', corridor: 'Porur / Manapakkam' },
+      { id: 'olympia', name: 'Olympia Tech Park & Guindy Cluster', short: 'Olympia · Guindy', address: 'SIDCO Industrial Estate, Guindy, Chennai', corridor: 'Guindy' },
+      { id: 'ambit', name: 'Ambit IT Park', short: 'Ambit IT Park · Ambattur', address: 'Ambattur Industrial Estate, Chennai', corridor: 'Ambattur' },
+      { id: 'mwc', name: 'Mahindra World City', short: 'Mahindra World City · GST Rd', address: 'NH-45, Chengalpattu / GST Road South', corridor: 'GST Road' },
+    ];
+
+    const RAW_COMPANIES = [
+      // TIDEL Park
+      { name: 'Tata Consultancy Services (TCS)', parkId: 'tidel', sector: 'Enterprise IT', focus: 'Cloud, ERP & Digital Engineering' },
+      { name: 'EY', parkId: 'tidel', sector: 'FinTech & Banking', focus: 'Advisory, Tax Tech & Data Analytics' },
+      { name: 'Sify Technologies', parkId: 'tidel', sector: 'Engineering & Cloud', focus: 'Enterprise Networks & Data Centers' },
+      { name: 'Cisco Systems', parkId: 'tidel', sector: 'Engineering & Cloud', focus: 'Networking, Security & Systems' },
+      { name: 'Trimble', parkId: 'tidel', sector: 'Product & SaaS', focus: 'Geospatial & Construction Software' },
+      { name: 'Guardian Life', parkId: 'tidel', sector: 'FinTech & Banking', focus: 'Insurance Tech & Data Platforms' },
+      { name: 'Animaker', parkId: 'tidel', sector: 'Product & SaaS', focus: 'DIY Animation & Video SaaS' },
+      { name: 'JMAN Group', parkId: 'tidel', sector: 'Data & AI', focus: 'PE Data Engineering & Analytics' },
+      { name: 'Codoid Innovations', parkId: 'tidel', sector: 'Enterprise IT', focus: 'QA Automation & Test Engineering' },
+      { name: 'SightSpectrum', parkId: 'tidel', sector: 'Data & AI', focus: 'BI, Cloud Data & AI Solutions' },
+      // ITPC
+      { name: 'Amazon', parkId: 'itpc', sector: 'Product & SaaS', focus: 'Retail Tech, Logistics & AWS Ops' },
+      { name: 'Siemens', parkId: 'itpc', sector: 'Engineering & Cloud', focus: 'Industrial Software & Automation' },
+      { name: 'Caterpillar', parkId: 'itpc', sector: 'Engineering & Cloud', focus: 'Embedded, CAD & Digital Fleet' },
+      // IITM Research Park
+      { name: 'Maveric Systems', parkId: 'iitm', sector: 'FinTech & Banking', focus: 'BankTech Transformation & QA' },
+      { name: 'Saint-Gobain', parkId: 'iitm', sector: 'Engineering & Cloud', focus: 'R&D, Materials & Digital Ops' },
+      // Global Infocity
+      { name: 'Amazon (Perungudi)', parkId: 'global-infocity', sector: 'Product & SaaS', focus: 'Devices, Cloud & Platform Eng' },
+      { name: 'athenahealth', parkId: 'global-infocity', sector: 'Healthcare Tech', focus: 'EHR, Revenue Cycle & Cloud SaaS' },
+      { name: 'SolarWinds', parkId: 'global-infocity', sector: 'Product & SaaS', focus: 'IT Observability & Monitoring' },
+      { name: 'Chargebee', parkId: 'global-infocity', sector: 'Product & SaaS', focus: 'Subscription Billing SaaS' },
+      { name: 'Ericsson', parkId: 'global-infocity', sector: 'Engineering & Cloud', focus: '5G Core & Telecom Software' },
+      { name: 'HSBC', parkId: 'global-infocity', sector: 'FinTech & Banking', focus: 'Global Banking Tech & Risk' },
+      { name: 'Citi', parkId: 'global-infocity', sector: 'FinTech & Banking', focus: 'Institutional Banking & Analytics' },
+      // RMZ Millenia
+      { name: 'Ford', parkId: 'rmz-millenia', sector: 'Engineering & Cloud', focus: 'Mobility Software & Connected Cars' },
+      { name: 'Shell', parkId: 'rmz-millenia', sector: 'Data & AI', focus: 'Energy Analytics & Digital Ops' },
+      { name: 'Flex', parkId: 'rmz-millenia', sector: 'Engineering & Cloud', focus: 'Supply Chain & Manufacturing IT' },
+      // Chennai One SEZ
+      { name: 'Comcast India', parkId: 'chennai-one', sector: 'Product & SaaS', focus: 'Media Platforms & Broadband Tech' },
+      { name: 'HCLTech', parkId: 'chennai-one', sector: 'Enterprise IT', focus: 'Infra, Cloud & App Modernization' },
+      { name: 'Prodapt', parkId: 'chennai-one', sector: 'Enterprise IT', focus: 'Connectedness & Telecom IT' },
+      { name: 'Wells Fargo', parkId: 'chennai-one', sector: 'FinTech & Banking', focus: 'Enterprise Risk & Tech Ops' },
+      { name: 'Sutherland', parkId: 'chennai-one', sector: 'Enterprise IT', focus: 'Digital Process Transformation' },
+      // ASV Suntech Park
+      { name: 'Cognizant', parkId: 'asv-suntech', sector: 'Enterprise IT', focus: 'Digital Engineering & Healthcare' },
+      { name: 'Capgemini', parkId: 'asv-suntech', sector: 'Enterprise IT', focus: 'Cloud, SAP & Consulting' },
+      // The Futura
+      { name: 'PayPal', parkId: 'futura', sector: 'FinTech & Banking', focus: 'Global Payments, Risk & Fraud AI' },
+      // SIPCOT IT Park
+      { name: 'Hexaware Technologies', parkId: 'sipcot', sector: 'Enterprise IT', focus: 'Automation & Cloud Platforms' },
+      { name: 'Aspire Systems', parkId: 'sipcot', sector: 'Enterprise IT', focus: 'Product Engineering & Retail Tech' },
+      { name: 'Financial Software & Systems (FSS)', parkId: 'sipcot', sector: 'FinTech & Banking', focus: 'Payment Switches & Banking Tech' },
+      { name: 'Sopra Steria', parkId: 'sipcot', sector: 'Enterprise IT', focus: 'Consulting & System Integration' },
+      { name: 'Changepond Technologies', parkId: 'sipcot', sector: 'Enterprise IT', focus: 'Custom App Dev & Engineering' },
+      { name: 'Sensiple', parkId: 'sipcot', sector: 'Data & AI', focus: 'CX, Automation & Data Services' },
+      // DLF Cybercity
+      { name: 'Boeing India', parkId: 'dlf', sector: 'Engineering & Cloud', focus: 'Aerospace Software & Simulation' },
+      { name: 'L&T Technology Services', parkId: 'dlf', sector: 'Engineering & Cloud', focus: 'Embedded Systems & ER&D' },
+      { name: 'IBM', parkId: 'dlf', sector: 'Enterprise IT', focus: 'Hybrid Cloud, AI & Consulting' },
+      { name: 'NTT Data', parkId: 'dlf', sector: 'Enterprise IT', focus: 'Managed Services & Cloud Ops' },
+      { name: 'Virtusa', parkId: 'dlf', sector: 'Enterprise IT', focus: 'Digital Banking & Engineering' },
+      { name: 'Photon Interactive', parkId: 'dlf', sector: 'Product & SaaS', focus: 'Digital Experience & Mobile Apps' },
+      // Olympia Tech Park & Guindy Cluster
+      { name: 'Verizon', parkId: 'olympia', sector: 'Engineering & Cloud', focus: 'Network Platforms & Telecom Eng' },
+      { name: 'HP', parkId: 'olympia', sector: 'Product & SaaS', focus: 'Device Software & Firmware Eng' },
+      { name: 'DXC Technology', parkId: 'olympia', sector: 'Enterprise IT', focus: 'Enterprise Apps & IT Outsourcing' },
+      { name: 'Dow Chemicals', parkId: 'olympia', sector: 'Data & AI', focus: 'Industrial Data & Supply Chain IT' },
+      { name: 'Ericsson (Guindy)', parkId: 'olympia', sector: 'Engineering & Cloud', focus: 'RAN & Managed Telecom Services' },
+      // Ambit IT Park
+      { name: 'Dell Technologies', parkId: 'ambit', sector: 'Engineering & Cloud', focus: 'Infra Support, Cloud & Systems' },
+      { name: 'KONE', parkId: 'ambit', sector: 'Engineering & Cloud', focus: 'IoT Elevators & Digital R&D' },
+      { name: 'Tech Mahindra', parkId: 'ambit', sector: 'Enterprise IT', focus: 'Telecom IT & Enterprise Services' },
+      // Mahindra World City
+      { name: 'Infosys', parkId: 'mwc', sector: 'Enterprise IT', focus: 'Global Delivery, Cloud & AI' },
+      { name: 'BMW Group', parkId: 'mwc', sector: 'Engineering & Cloud', focus: 'Automotive IT & Digital Platforms' },
+      { name: 'Renault-Nissan', parkId: 'mwc', sector: 'Engineering & Cloud', focus: 'Auto R&D & Connected Tech' },
+      { name: 'Capgemini (MWC)', parkId: 'mwc', sector: 'Enterprise IT', focus: 'Engineering & ERP Services' },
+    ];
+
+    const ROLE_TEMPLATES_BY_SECTOR = {
+      'Enterprise IT': [
+        { title: 'Software Engineer', family: 'Software Engineering', exp: '1–4 yrs' },
+        { title: 'QA Automation Engineer', family: 'QA & Testing', exp: '2–5 yrs' },
+        { title: 'Business Analyst', family: 'Analytics & BI', exp: '2–5 yrs' },
+        { title: 'Cloud Support Engineer', family: 'Cloud & Infra', exp: '1–3 yrs' },
+      ],
+      'Product & SaaS': [
+        { title: 'Software Engineer', family: 'Software Engineering', exp: '1–4 yrs' },
+        { title: 'Python Backend Developer', family: 'Backend Development', exp: '2–5 yrs' },
+        { title: 'QA Automation Engineer', family: 'QA & Testing', exp: '2–4 yrs' },
+      ],
+      'FinTech & Banking': [
+        { title: 'Data Analyst', family: 'Analytics & BI', exp: '1–4 yrs' },
+        { title: 'SQL / BI Developer', family: 'Analytics & BI', exp: '2–5 yrs' },
+        { title: 'Business Analyst', family: 'Analytics & BI', exp: '2–6 yrs' },
+        { title: 'Software Engineer', family: 'Software Engineering', exp: '2–5 yrs' },
+      ],
+      'Data & AI': [
+        { title: 'Data Analyst', family: 'Analytics & BI', exp: '1–3 yrs' },
+        { title: 'Python Backend Developer', family: 'Backend Development', exp: '2–5 yrs' },
+        { title: 'SQL / BI Developer', family: 'Analytics & BI', exp: '2–4 yrs' },
+      ],
+      'Healthcare Tech': [
+        { title: 'Software Engineer', family: 'Software Engineering', exp: '1–4 yrs' },
+        { title: 'QA Automation Engineer', family: 'QA & Testing', exp: '2–5 yrs' },
+        { title: 'Business Analyst', family: 'Analytics & BI', exp: '2–5 yrs' },
+      ],
+      'Engineering & Cloud': [
+        { title: 'Cloud Support Engineer', family: 'Cloud & Infra', exp: '1–4 yrs' },
+        { title: 'Software Engineer', family: 'Software Engineering', exp: '2–5 yrs' },
+        { title: 'Python Backend Developer', family: 'Backend Development', exp: '2–5 yrs' },
+      ],
+    };
+
+    const PARK_MAP = Object.fromEntries(PARKS.map(p => [p.id, p]));
+
+    function slugify(str) {
+      return str.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    }
+
+    function getMonogram(name) {
+      const clean = name.replace(/\(.*?\)/g, '').trim();
+      const parts = clean.split(/\s+/).filter(Boolean);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    // Build enriched companies and roles arrays
+    const COMPANIES = RAW_COMPANIES.map((c, idx) => {
+      const park = PARK_MAP[c.parkId];
+      const id = `${slugify(c.name)}-${c.parkId}`;
+      const templates = ROLE_TEMPLATES_BY_SECTOR[c.sector] || ROLE_TEMPLATES_BY_SECTOR['Enterprise IT'];
+      // Deterministic subset of 2-3 sample roles per company
+      const roleCount = (idx % 3 === 0) ? 3 : 2;
+      const roles = templates.slice(0, roleCount).map((tpl, rIdx) => ({
+        id: `${id}-role-${rIdx}`,
+        companyId: id,
+        companyName: c.name,
+        parkId: park.id,
+        parkName: park.name,
+        corridor: park.corridor,
+        sector: c.sector,
+        title: tpl.title,
+        family: tpl.family,
+        exp: tpl.exp,
+        workMode: (idx + rIdx) % 3 === 0 ? 'Hybrid · Chennai' : 'On-site · Chennai',
+      }));
+
+      return {
+        ...c,
+        id,
+        parkName: park.name,
+        parkShort: park.short,
+        parkAddress: park.address,
+        corridor: park.corridor,
+        monogram: getMonogram(c.name),
+        roles,
+      };
+    });
+
+    const ALL_ROLES = COMPANIES.flatMap(c => c.roles);
+
+    // =========================================================================
+    // 2. STATE & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'chennai_company_radar_v1';
+
+    let state = {
+      activeTab: 'radar',
+      viewMode: 'grid',
+      selectedPark: 'all',
+      searchQuery: '',
+      corridor: 'all',
+      sector: 'all',
+      savedOnly: false,
+      roleSearch: '',
+      rolePark: 'all',
+      roleCorridor: 'all',
+      roleFamily: 'all',
+      activeDrawerCompanyId: null,
+      // Persisted workspace data
+      savedCompanies: [],
+      savedRoles: {}, // { roleId: { status: 'Saved', note: '' } }
+      companyNotes: {}, // { companyId: 'note text' }
+    };
+
+    function loadPersistedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.savedCompanies = Array.isArray(parsed.savedCompanies) ? parsed.savedCompanies : [];
+          state.savedRoles = parsed.savedRoles && typeof parsed.savedRoles === 'object' ? parsed.savedRoles : {};
+          state.companyNotes = parsed.companyNotes && typeof parsed.companyNotes === 'object' ? parsed.companyNotes : {};
+        }
+      } catch (e) {
+        console.warn('Could not load saved workspace:', e);
+      }
+    }
+
+    function savePersistedState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          savedCompanies: state.savedCompanies,
+          savedRoles: state.savedRoles,
+          companyNotes: state.companyNotes,
+        }));
+      } catch (e) {
+        console.warn('Could not persist workspace:', e);
+      }
+      updateSavedBadges();
+    }
+
+    // =========================================================================
+    // 3. UI HELPERS
+    // =========================================================================
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast-enter pointer-events-auto px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg border border-slate-700/60';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s';
+        setTimeout(() => el.remove(), 200);
+      }, 2400);
+    }
+
+    function sectorBadgeClasses(sector) {
+      const map = {
+        'Product & SaaS': 'bg-indigo-50 text-indigo-700 border-indigo-100',
+        'FinTech & Banking': 'bg-emerald-50 text-emerald-700 border-emerald-100',
+        'Data & AI': 'bg-violet-50 text-violet-700 border-violet-100',
+        'Healthcare Tech': 'bg-rose-50 text-rose-700 border-rose-100',
+        'Engineering & Cloud': 'bg-sky-50 text-sky-700 border-sky-100',
+        'Enterprise IT': 'bg-slate-100 text-slate-700 border-slate-200',
+      };
+      return map[sector] || 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+
+    function updateSavedBadges() {
+      const total = state.savedCompanies.length + Object.keys(state.savedRoles).length;
+      document.getElementById('nav-saved-count').textContent = total;
+    }
+
+    function getCareersUrl(companyName) {
+      const q = encodeURIComponent(`${companyName.replace(/\(.*?\)/g, '').trim()} careers chennai`);
+      return `https://www.google.com/search?q=${q}`;
+    }
+
+    // =========================================================================
+    // 4. INITIALIZATION & FILTERS
+    // =========================================================================
+    function initFilters() {
+      // Metrics
+      document.getElementById('metric-parks').textContent = PARKS.length;
+      document.getElementById('metric-companies').textContent = COMPANIES.length;
+      const corridors = [...new Set(PARKS.map(p => p.corridor))];
+      document.getElementById('metric-corridors').textContent = corridors.length;
+      document.getElementById('metric-roles').textContent = ALL_ROLES.length;
+
+      // Corridor dropdowns
+      const corridorSel = document.getElementById('corridor-filter');
+      const roleCorridorSel = document.getElementById('role-corridor-filter');
+      corridors.forEach(c => {
+        corridorSel.insertAdjacentHTML('beforeend', `<option value="${c}">${c}</option>`);
+        roleCorridorSel.insertAdjacentHTML('beforeend', `<option value="${c}">${c}</option>`);
+      });
+
+      // Sector dropdown
+      const sectors = [...new Set(COMPANIES.map(c => c.sector))].sort();
+      const sectorSel = document.getElementById('sector-filter');
+      sectors.forEach(s => {
+        sectorSel.insertAdjacentHTML('beforeend', `<option value="${s}">${s}</option>`);
+      });
+
+      // Role park & family dropdowns
+      const roleParkSel = document.getElementById('role-park-filter');
+      PARKS.forEach(p => {
+        roleParkSel.insertAdjacentHTML('beforeend', `<option value="${p.id}">${p.short}</option>`);
+      });
+      const families = [...new Set(ALL_ROLES.map(r => r.family))].sort();
+      const roleFamilySel = document.getElementById('role-family-filter');
+      families.forEach(f => {
+        roleFamilySel.insertAdjacentHTML('beforeend', `<option value="${f}">${f}</option>`);
+      });
+
+      // Event listeners
+      document.getElementById('company-search').addEventListener('input', e => {
+        state.searchQuery = e.target.value;
+        renderCompanies();
+      });
+      corridorSel.addEventListener('change', e => {
+        state.corridor = e.target.value;
+        renderCompanies();
+      });
+      sectorSel.addEventListener('change', e => {
+        state.sector = e.target.value;
+        renderCompanies();
+      });
+      document.getElementById('role-search').addEventListener('input', e => {
+        state.roleSearch = e.target.value;
+        renderRoles();
+      });
+      roleParkSel.addEventListener('change', e => {
+        state.rolePark = e.target.value;
+        renderRoles();
+      });
+      roleCorridorSel.addEventListener('change', e => {
+        state.roleCorridor = e.target.value;
+        renderRoles();
+      });
+      roleFamilySel.addEventListener('change', e => {
+        state.roleFamily = e.target.value;
+        renderRoles();
+      });
+
+      // Drawer note autosave
+      const noteInput = document.getElementById('drawer-note-input');
+      let noteTimer;
+      noteInput.addEventListener('input', e => {
+        if (!state.activeDrawerCompanyId) return;
+        const cid = state.activeDrawerCompanyId;
+        state.companyNotes[cid] = e.target.value;
+        savePersistedState();
+        const status = document.getElementById('drawer-note-status');
+        status.classList.remove('opacity-0');
+        clearTimeout(noteTimer);
+        noteTimer = setTimeout(() => status.classList.add('opacity-0'), 1400);
+      });
+    }
+
+    function renderParkPills() {
+      const container = document.getElementById('park-pills');
+      const featured = [
+        { id: 'all', label: 'All Parks' },
+        { id: 'tidel', label: 'TIDEL Park · Taramani' },
+        { id: 'itpc', label: 'ITPC · Taramani' },
+        { id: 'global-infocity', label: 'Global Infocity · Perungudi' },
+        { id: 'chennai-one', label: 'Chennai One SEZ · Thoraipakkam' },
+        { id: 'sipcot', label: 'SIPCOT · Siruseri' },
+        { id: 'dlf', label: 'DLF Cybercity · Manapakkam' },
+        { id: 'olympia', label: 'Olympia · Guindy' },
+        { id: 'ambit', label: 'Ambit IT Park · Ambattur' },
+        { id: 'mwc', label: 'Mahindra World City · GST Rd' },
+      ];
+
+      container.innerHTML = featured.map(item => {
+        const active = state.selectedPark === item.id;
+        return `
+          <button onclick="selectPark('${item.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+            active
+              ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+              : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'
+          }">
+            ${item.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectPark(parkId) {
+      state.selectedPark = parkId;
+      renderParkPills();
+      renderCompanies();
+    }
+
+    function toggleSavedOnly() {
+      state.savedOnly = !state.savedOnly;
+      const btn = document.getElementById('saved-only-toggle');
+      if (state.savedOnly) {
+        btn.className = 'px-3 py-2 text-sm font-medium rounded-xl border border-slate-900 bg-slate-900 text-white transition-colors inline-flex items-center gap-1.5';
+      } else {
+        btn.className = 'px-3 py-2 text-sm font-medium rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors inline-flex items-center gap-1.5';
+      }
+      renderCompanies();
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const gBtn = document.getElementById('view-grid-btn');
+      const tBtn = document.getElementById('view-table-btn');
+      if (mode === 'grid') {
+        gBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-900 shadow-sm flex items-center gap-1';
+        tBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-900 flex items-center gap-1';
+      } else {
+        tBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-900 shadow-sm flex items-center gap-1';
+        gBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-900 flex items-center gap-1';
+      }
+      renderCompanies();
+    }
+
+    function resetCompanyFilters() {
+      state.selectedPark = 'all';
+      state.searchQuery = '';
+      state.corridor = 'all';
+      state.sector = 'all';
+      state.savedOnly = false;
+      document.getElementById('company-search').value = '';
+      document.getElementById('corridor-filter').value = 'all';
+      document.getElementById('sector-filter').value = 'all';
+      const btn = document.getElementById('saved-only-toggle');
+      btn.className = 'px-3 py-2 text-sm font-medium rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors inline-flex items-center gap-1.5';
+      renderParkPills();
+      renderCompanies();
+    }
+
+    // =========================================================================
+    // 5. TAB SWITCHING
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['radar', 'roles', 'workspace'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-tab px-3 py-1.5 rounded-lg text-sm font-medium transition-colors inline-flex items-center gap-1.5 ${
+          active
+            ? 'bg-slate-100 text-slate-900'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+        }`;
+      });
+      if (tab === 'roles') renderRoles();
+      if (tab === 'workspace') renderWorkspace();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 6. RENDER COMPANIES (GRID / TABLE)
+    // =========================================================================
+    function getFilteredCompanies() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return COMPANIES.filter(c => {
+        if (state.selectedPark !== 'all' && c.parkId !== state.selectedPark) return false;
+        if (state.corridor !== 'all' && c.corridor !== state.corridor) return false;
+        if (state.sector !== 'all' && c.sector !== state.sector) return false;
+        if (state.savedOnly && !state.savedCompanies.includes(c.id)) return false;
+        if (q) {
+          const hay = `${c.name} ${c.parkName} ${c.corridor} ${c.sector} ${c.focus} ${c.roles.map(r => r.title).join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderCompanies() {
+      const list = getFilteredCompanies();
+      const container = document.getElementById('companies-container');
+      document.getElementById('radar-result-count').textContent = `Showing ${list.length} ${list.length === 1 ? 'company' : 'companies'}`;
+
+      const hasFilters = state.selectedPark !== 'all' || state.searchQuery || state.corridor !== 'all' || state.sector !== 'all' || state.savedOnly;
+      document.getElementById('reset-filters-btn').classList.toggle('hidden', !hasFilters);
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-12 text-center">
+            <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+              </svg>
+            </div>
+            <h3 class="text-sm font-semibold text-slate-900">No companies match your filters</h3>
+            <p class="text-xs text-slate-500 mt-1">Try broadening your search keyword or resetting the corridor/park filter.</p>
+            <button onclick="resetCompanyFilters()" class="mt-4 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium hover:bg-indigo-600 transition-colors">Reset all filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.viewMode === 'table') {
+        container.innerHTML = `
+          <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-4">Company</th>
+                    <th class="py-3 px-4">IT Park</th>
+                    <th class="py-3 px-4">Corridor</th>
+                    <th class="py-3 px-4">Sector</th>
+                    <th class="py-3 px-4 text-center">Roles</th>
+                    <th class="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                  ${list.map(c => {
+                    const isSaved = state.savedCompanies.includes(c.id);
+                    return `
+                      <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="py-3 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                          <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0">${c.monogram}</span>
+                            <div>
+                              <div>${c.name}</div>
+                              <div class="text-[11px] font-normal text-slate-500">${c.focus}</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="py-3 px-4 text-slate-600 text-xs whitespace-nowrap">${c.parkName}</td>
+                        <td class="py-3 px-4 text-slate-600 text-xs whitespace-nowrap">${c.corridor}</td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                          <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium border ${sectorBadgeClasses(c.sector)}">${c.sector}</span>
+                        </td>
+                        <td class="py-3 px-4 text-center text-xs font-medium text-slate-700">${c.roles.length}</td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap">
+                          <div class="inline-flex items-center gap-1.5">
+                            <button onclick="toggleSaveCompany('${c.id}')" class="p-1.5 rounded-lg border ${isSaved ? 'bg-indigo-50 border-indigo-200 text-indigo-600' : 'bg-white border-slate-200 text-slate-500 hover:text-slate-900'}" title="${isSaved ? 'Remove bookmark' : 'Bookmark'}">
+                              <svg class="w-3.5 h-3.5" fill="${isSaved ? 'currentColor' : 'none'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                              </svg>
+                            </button>
+                            <button onclick="openDrawer('${c.id}')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-indigo-600 text-white text-xs font-medium transition-colors">Inspect</button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Grid View
+      container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${list.map(c => {
+            const isSaved = state.savedCompanies.includes(c.id);
+            return `
+              <article class="group bg-white border border-slate-200/80 hover:border-slate-300 rounded-2xl p-5 shadow-sm hover:shadow transition-all flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-10 h-10 rounded-xl bg-slate-900 group-hover:bg-indigo-600 transition-colors text-white font-bold text-xs flex items-center justify-center shrink-0">
+                        ${c.monogram}
+                      </div>
+                      <div class="min-w-0">
+                        <h3 class="font-semibold text-slate-900 text-sm sm:text-[15px] leading-snug truncate">${c.name}</h3>
+                        <p class="text-xs text-slate-500 truncate mt-0.5">${c.corridor}</p>
+                      </div>
+                    </div>
+                    <button onclick="toggleSaveCompany('${c.id}')" class="p-1.5 rounded-lg border transition-colors shrink-0 ${
+                      isSaved
+                        ? 'bg-indigo-50 border-indigo-200 text-indigo-600'
+                        : 'bg-white border-slate-200 text-slate-400 hover:text-slate-700'
+                    }" title="${isSaved ? 'Remove bookmark' : 'Bookmark company'}">
+                      <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="mt-3.5 flex flex-wrap gap-1.5">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200/70">
+                      ${c.parkName}
+                    </span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border ${sectorBadgeClasses(c.sector)}">
+                      ${c.sector}
+                    </span>
+                  </div>
+
+                  <p class="mt-3 text-xs text-slate-600 leading-relaxed">${c.focus}</p>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                  <span class="text-xs font-medium text-slate-500">${c.roles.length} sample role${c.roles.length === 1 ? '' : 's'}</span>
+                  <button onclick="openDrawer('${c.id}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-600 text-white text-xs font-medium transition-colors">
+                    Inspect
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. BOOKMARKS & DRAWER
+    // =========================================================================
+    function toggleSaveCompany(companyId) {
+      const idx = state.savedCompanies.indexOf(companyId);
+      const company = COMPANIES.find(c => c.id === companyId);
+      if (idx === -1) {
+        state.savedCompanies.push(companyId);
+        showToast(`Bookmarked ${company ? company.name : 'company'}`);
+      } else {
+        state.savedCompanies.splice(idx, 1);
+        showToast(`Removed ${company ? company.name : 'company'}`);
+      }
+      savePersistedState();
+      renderCompanies();
+      if (state.activeDrawerCompanyId === companyId) updateDrawerBookmarkBtn(companyId);
+      if (state.activeTab === 'workspace') renderWorkspace();
+    }
+
+    function toggleSaveCompanyFromDrawer() {
+      if (state.activeDrawerCompanyId) toggleSaveCompany(state.activeDrawerCompanyId);
+    }
+
+    function updateDrawerBookmarkBtn(companyId) {
+      const btn = document.getElementById('drawer-bookmark-btn');
+      const isSaved = state.savedCompanies.includes(companyId);
+      btn.className = `p-2 rounded-xl border transition-colors ${
+        isSaved
+          ? 'bg-indigo-50 border-indigo-200 text-indigo-600'
+          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+      }`;
+      btn.innerHTML = `
+        <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+        </svg>
+      `;
+    }
+
+    function openDrawer(companyId) {
+      const c = COMPANIES.find(item => item.id === companyId);
+      if (!c) return;
+      state.activeDrawerCompanyId = companyId;
+
+      document.getElementById('drawer-monogram').textContent = c.monogram;
+      document.getElementById('drawer-company-name').textContent = c.name;
+      document.getElementById('drawer-park-subtitle').textContent = `${c.parkName} · ${c.corridor}`;
+      document.getElementById('drawer-overview').textContent = `${c.name} operates from ${c.parkName} in Chennai's ${c.corridor} corridor with core focus areas in ${c.focus}.`;
+      document.getElementById('drawer-park-name').textContent = c.parkName;
+      document.getElementById('drawer-park-address').textContent = c.parkAddress;
+      document.getElementById('drawer-corridor').textContent = c.corridor;
+      document.getElementById('drawer-careers-link').href = getCareersUrl(c.name);
+      document.getElementById('drawer-note-input').value = state.companyNotes[c.id] || '';
+
+      document.getElementById('drawer-tags').innerHTML = `
+        <span class="px-2.5 py-1 rounded-full text-xs font-medium border ${sectorBadgeClasses(c.sector)}">${c.sector}</span>
+        <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">${c.corridor}</span>
+        <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">${c.roles.length} sample role tracks</span>
+      `;
+
+      updateDrawerBookmarkBtn(companyId);
+      renderDrawerRoles(c);
+
+      const drawer = document.getElementById('company-drawer');
+      drawer.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        document.getElementById('drawer-backdrop').classList.remove('opacity-0');
+        document.getElementById('drawer-panel').classList.remove('translate-x-full');
+      });
+    }
+
+    function renderDrawerRoles(company) {
+      const container = document.getElementById('drawer-roles-list');
+      container.innerHTML = company.roles.map(r => {
+        const saved = !!state.savedRoles[r.id];
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-slate-900 truncate">${r.title}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${r.family} · ${r.exp} · ${r.workMode}</div>
+            </div>
+            <button onclick="toggleSaveRole('${r.id}')" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+              saved
+                ? 'bg-indigo-50 border-indigo-200 text-indigo-700'
+                : 'bg-slate-900 border-slate-900 text-white hover:bg-indigo-600 hover:border-indigo-600'
+            }">
+              ${saved ? 'Saved' : 'Save Role'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawer-backdrop').classList.add('opacity-0');
+      document.getElementById('drawer-panel').classList.add('translate-x-full');
+      setTimeout(() => {
+        document.getElementById('company-drawer').classList.add('hidden');
+        state.activeDrawerCompanyId = null;
+      }, 240);
+    }
+
+    function toggleSaveRole(roleId) {
+      const role = ALL_ROLES.find(r => r.id === roleId);
+      if (state.savedRoles[roleId]) {
+        delete state.savedRoles[roleId];
+        showToast(`Removed role: ${role ? role.title : ''}`);
+      } else {
+        state.savedRoles[roleId] = { status: 'Saved', note: '' };
+        showToast(`Saved ${role ? role.title : 'role'} to Workspace`);
+      }
+      savePersistedState();
+      if (state.activeDrawerCompanyId) {
+        const c = COMPANIES.find(item => item.id === state.activeDrawerCompanyId);
+        if (c) renderDrawerRoles(c);
+      }
+      if (state.activeTab === 'roles') renderRoles();
+      if (state.activeTab === 'workspace') renderWorkspace();
+    }
+
+    // =========================================================================
+    // 8. BROWSE ROLES TAB
+    // =========================================================================
+    function renderRoles() {
+      const q = state.roleSearch.trim().toLowerCase();
+      const filtered = ALL_ROLES.filter(r => {
+        if (state.rolePark !== 'all' && r.parkId !== state.rolePark) return false;
+        if (state.roleCorridor !== 'all' && r.corridor !== state.roleCorridor) return false;
+        if (state.roleFamily !== 'all' && r.family !== state.roleFamily) return false;
+        if (q) {
+          const hay = `${r.title} ${r.companyName} ${r.parkName} ${r.corridor} ${r.family}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('roles-result-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'role' : 'roles'}`;
+      const container = document.getElementById('roles-list');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="md:col-span-2 bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-sm text-slate-500">
+            No sample roles match the selected filters.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => {
+        const saved = !!state.savedRoles[r.id];
+        return `
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-slate-300 transition-colors">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="font-semibold text-slate-900 text-sm sm:text-[15px]">${r.title}</h3>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600">${r.exp}</span>
+              </div>
+              <button onclick="openDrawer('${r.companyId}')" class="text-xs font-medium text-indigo-600 hover:text-indigo-800 mt-1 inline-block text-left">
+                ${r.companyName}
+              </button>
+              <div class="mt-2 flex flex-wrap gap-1.5 text-[11px] text-slate-500">
+                <span class="px-2 py-0.5 rounded bg-slate-50 border border-slate-200/70">${r.parkName}</span>
+                <span class="px-2 py-0.5 rounded bg-slate-50 border border-slate-200/70">${r.corridor}</span>
+                <span class="px-2 py-0.5 rounded bg-slate-50 border border-slate-200/70">${r.workMode}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <a href="${getCareersUrl(r.companyName)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50">Careers</a>
+              <button onclick="toggleSaveRole('${r.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                saved
+                  ? 'bg-indigo-50 border-indigo-200 text-indigo-700'
+                  : 'bg-slate-900 border-slate-900 text-white hover:bg-indigo-600'
+              }">
+                ${saved ? 'Saved' : 'Save'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. MY WORKSPACE TAB & CSV EXPORT
+    // =========================================================================
+    function updateRoleStatus(roleId, status) {
+      if (!state.savedRoles[roleId]) return;
+      state.savedRoles[roleId].status = status;
+      savePersistedState();
+      showToast(`Status updated to ${status}`);
+    }
+
+    function updateRoleNote(roleId, note) {
+      if (!state.savedRoles[roleId]) return;
+      state.savedRoles[roleId].note = note;
+      savePersistedState();
+    }
+
+    function renderWorkspace() {
+      const savedRoleIds = Object.keys(state.savedRoles);
+      document.getElementById('ws-roles-count').textContent = savedRoleIds.length;
+      document.getElementById('ws-companies-count').textContent = state.savedCompanies.length;
+
+      const rolesContainer = document.getElementById('ws-roles-container');
+      if (savedRoleIds.length === 0) {
+        rolesContainer.innerHTML = `
+          <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-sm text-slate-500">
+            No roles bookmarked yet. Visit <button onclick="switchTab('roles')" class="text-indigo-600 font-medium underline">Browse Roles</button> or inspect a company to save role tracks.
+          </div>
+        `;
+      } else {
+        const statuses = ['Saved', 'Applied', 'Interviewing', 'Offer'];
+        rolesContainer.innerHTML = savedRoleIds.map(id => {
+          const r = ALL_ROLES.find(item => item.id === id);
+          if (!r) return '';
+          const meta = state.savedRoles[id];
+          return `
+            <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="font-semibold text-slate-900 text-sm">${r.title}</div>
+                  <div class="text-xs text-slate-500 mt-0.5">${r.companyName} · ${r.parkName} (${r.corridor})</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <select onchange="updateRoleStatus('${r.id}', this.value)" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                    ${statuses.map(s => `<option value="${s}" ${meta.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  </select>
+                  <button onclick="toggleSaveRole('${r.id}')" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-rose-600 hover:bg-rose-50">Remove</button>
+                </div>
+              </div>
+              <input type="text" value="${(meta.note || '').replace(/"/g, '&quot;')}" oninput="updateRoleNote('${r.id}', this.value)" placeholder="Add quick status note (e.g., referred by, applied date)..." class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+            </div>
+          `;
+        }).join('');
+      }
+
+      const compContainer = document.getElementById('ws-companies-container');
+      if (state.savedCompanies.length === 0) {
+        compContainer.innerHTML = `
+          <div class="sm:col-span-2 lg:col-span-3 bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-sm text-slate-500">
+            No companies saved yet. Bookmark companies from <button onclick="switchTab('radar')" class="text-indigo-600 font-medium underline">Company Radar</button>.
+          </div>
+        `;
+      } else {
+        compContainer.innerHTML = state.savedCompanies.map(id => {
+          const c = COMPANIES.find(item => item.id === id);
+          if (!c) return '';
+          const note = state.companyNotes[id] || '';
+          return `
+            <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-semibold text-slate-900 text-sm">${c.name}</div>
+                    <div class="text-xs text-slate-500">${c.parkName}</div>
+                  </div>
+                  <button onclick="toggleSaveCompany('${c.id}')" class="text-xs text-rose-600 hover:underline">Remove</button>
+                </div>
+                ${note ? `<p class="mt-2.5 text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-lg p-2">${note}</p>` : ''}
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                <a href="${getCareersUrl(c.name)}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-indigo-600 hover:underline">Careers search</a>
+                <button onclick="openDrawer('${c.id}')" class="text-xs font-medium text-slate-700 hover:text-slate-900">Inspect →</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function exportWorkspaceCSV() {
+      const rows = [['Type', 'Company', 'Role', 'IT Park', 'Corridor', 'Status', 'Notes']];
+
+      Object.keys(state.savedRoles).forEach(id => {
+        const r = ALL_ROLES.find(item => item.id === id);
+        if (!r) return;
+        const meta = state.savedRoles[id];
+        rows.push(['Role', r.companyName, r.title, r.parkName, r.corridor, meta.status, meta.note || '']);
+      });
+
+      state.savedCompanies.forEach(id => {
+        const c = COMPANIES.find(item => item.id === id);
+        if (!c) return;
+        rows.push(['Company', c.name, '', c.parkName, c.corridor, 'Bookmarked', state.companyNotes[id] || '']);
+      });
+
+      if (rows.length === 1) {
+        showToast('Workspace is empty. Save a company or role first.');
+        return;
+      }
+
+      const csv = rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'chennai-company-radar-workspace.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported CSV to your downloads');
+    }
+
+    // Close drawer with Escape key
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && state.activeDrawerCompanyId) closeDrawer();
+    });
+
+    // Boot
+    loadPersistedState();
+    initFilters();
+    updateSavedBadges();
+    renderParkPills();
+    setViewMode('grid');
+    switchTab('radar');
+  </script>
+</body>
+</html>
